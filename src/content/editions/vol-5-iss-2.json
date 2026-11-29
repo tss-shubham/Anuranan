@@ -1,0 +1,12 @@
+{
+  "volume": 5,
+  "issue": 2,
+  "month": "December",
+  "year": 2025,
+  "cover": "/covers/volume-5-issue-02-cover.png",
+  "archiveId": "inequality-logic-workbook-compressed",
+  "pdfFile": "LECTURE 2.pdf",
+  "pageCount": 387,
+  "theme": "Computational Intelligence, Cyber-Physical Systems & Automation",
+  "summary": "A technical volume detailing deep neural networks, computational aerodynamics, advanced robotics, and applied biotechnology conducted at TNU."
+}

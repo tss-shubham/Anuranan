@@ -1,0 +1,12 @@
+{
+  "volume": 3,
+  "issue": 1,
+  "month": "June",
+  "year": 2023,
+  "cover": "/covers/volume-3-issue-01-cover.png",
+  "archiveId": "inequality-logic-workbook-compressed",
+  "pdfFile": "CUBE.pdf",
+  "pageCount": 184,
+  "theme": "Smart Electronics, Embedded Systems & Microchips",
+  "summary": "A deep dive into low-power VLSI design, semiconductor manufacturing advances, and real-time embedded systems built in SST laboratories."
+}

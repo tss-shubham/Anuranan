@@ -1,0 +1,12 @@
+{
+  "volume": 4,
+  "issue": 1,
+  "month": "June",
+  "year": 2024,
+  "cover": "/covers/volume-4-issue-01-cover.png",
+  "archiveId": "inequality-logic-workbook-compressed",
+  "pdfFile": "CUBE AND MATRIX.pdf",
+  "pageCount": 211,
+  "theme": "Cybersecurity, Cryptography & Cloud Computing",
+  "summary": "Focused on zero-trust architectures, quantum key distribution simulations, and fault-tolerant cloud software architectures developed by TNU students."
+}

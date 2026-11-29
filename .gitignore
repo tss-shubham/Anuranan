@@ -1,0 +1,12 @@
+node_modules
+dist
+*.log
+.DS_Store
+Thumbs.db
+
+# The old local helper scripts are not part of the website
+*.cjs
+
+# Large files must never go to GitHub (it rejects files over 100 MB). PDFs live on archive.org.
+public/editions
+*.pdf

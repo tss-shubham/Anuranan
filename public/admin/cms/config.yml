@@ -1,0 +1,78 @@
+# Anuranan admin form definition (Sveltia CMS).
+# Only the two lines marked CHANGE ME need editing: your GitHub "owner/repository".
+
+backend:
+  name: github
+  repo: YOUR-GITHUB-USERNAME/YOUR-REPOSITORY   # CHANGE ME, e.g. tnu-sst/anuranan
+  branch: main                                  # CHANGE ME if your main branch has another name
+
+# Where uploaded cover images are saved, and the web path the site uses for them.
+media_folder: public/covers
+public_folder: /covers
+
+# "simple" publishes straight to the live site when an editor presses Publish.
+publish_mode: simple
+
+collections:
+  # ------------------------------------------------------------------ Editions
+  - name: editions
+    label: Magazine editions
+    label_singular: Edition
+    description: Add a new issue, or fix the details of an existing one.
+    folder: src/content/editions
+    create: true
+    extension: json
+    format: json
+    # The file name becomes the edition's web address, e.g. yoursite.com/#/edition/vol-7-iss-1
+    slug: 'vol-{{volume}}-iss-{{issue}}'
+    summary: 'Vol {{volume}} · Issue {{issue}} · {{month}} {{year}}'
+    sortable_fields: [year, volume, issue]
+    fields:
+      - { name: volume, label: Volume number, widget: number, value_type: int, min: 1, hint: 'Example: 7' }
+      - { name: issue, label: Issue number, widget: number, value_type: int, min: 1, default: 1, hint: 'Example: 1 for June, 2 for December' }
+      - name: month
+        label: Month published
+        widget: select
+        options: [January, February, March, April, May, June, July, August, September, October, November, December]
+      - { name: year, label: Year published, widget: number, value_type: int, min: 2000, max: 2100, hint: 'Example: 2026' }
+      - name: cover
+        label: Cover image
+        widget: image
+        hint: 'Upload the front cover (PNG or JPG, portrait). Name the file like volume-7-issue-01-cover.png.'
+      - name: archiveId
+        label: archive.org identifier
+        widget: string
+        pattern: ['^[A-Za-z0-9][A-Za-z0-9._-]*$', 'Use only the identifier, not the full link. For archive.org/details/anuranan-vol-7 enter: anuranan-vol-7']
+        hint: 'The last part of the item address: archive.org/details/THIS-PART'
+      - name: pdfFile
+        label: PDF file name inside the archive.org item
+        widget: string
+        required: false
+        hint: 'Leave EMPTY if the item holds just one PDF. Fill it in (exactly, e.g. Volume 7.pdf) only when one item contains several PDFs.'
+      - { name: pageCount, label: Number of pages, widget: number, value_type: int, min: 1, required: false, hint: 'Shown on the edition page and added to the total on the home page.' }
+      - { name: theme, label: Theme, widget: string, required: false, hint: 'Optional. A short title for the issue.' }
+      - { name: summary, label: Short summary, widget: text, required: false, hint: 'Two or three sentences about what is in this issue.' }
+
+  # ------------------------------------------------------------------ Site settings
+  - name: settings
+    label: Site settings
+    files:
+      - name: site
+        label: Names, contact, ISSN and social links
+        file: src/content/settings.json
+        fields:
+          - { name: name, label: Magazine name, widget: string }
+          - { name: tagline, label: Tagline, widget: string }
+          - { name: university, label: University name, widget: string }
+          - { name: school, label: School name, widget: string }
+          - { name: address, label: Address, widget: text, required: false }
+          - { name: email, label: Contact email, widget: string, required: false }
+          - { name: issn, label: ISSN, widget: string, required: false, hint: 'Leave empty until a real ISSN is issued. An empty ISSN is hidden from the page.' }
+          - name: social
+            label: Social links
+            widget: object
+            hint: 'Paste the full web address of each profile. Empty ones are hidden.'
+            fields:
+              - { name: youtube, label: YouTube, widget: string, required: false }
+              - { name: linkedin, label: LinkedIn, widget: string, required: false }
+              - { name: instagram, label: Instagram, widget: string, required: false }

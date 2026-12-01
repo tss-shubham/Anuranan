@@ -59,10 +59,26 @@ export async function loadRepoSettings(): Promise<{ repo: string; branch: string
   } catch {
     throw new GithubError('Could not read /admin/cms/config.yml, which holds the repository name.');
   }
-  const repo = text.match(/^\s*repo:\s*([^\s#]+)/m)?.[1] ?? '';
-  const branch = text.match(/^\s*branch:\s*([^\s#]+)/m)?.[1] ?? 'main';
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || /YOUR-GITHUB|YOUR-REPOSITORY/i.test(repo))
-    throw new GithubError('The repository name is not set yet. Open public/admin/cms/config.yml and replace YOUR-GITHUB-USERNAME/YOUR-REPOSITORY on the repo line.');
+  // A web host that cannot find the file may answer with the website's own page instead.
+  if (/^\s*<(!doctype|html)/i.test(text))
+    throw new GithubError('The website did not return /admin/cms/config.yml (it returned a web page instead). Check that public/admin/cms/config.yml is in the repository and that the latest deployment finished.');
+
+  // Tolerate quotes, a full GitHub address, a trailing ".git" or "/" and a trailing comment.
+  const clean = (v: string | undefined): string =>
+    (v ?? '')
+      .replace(/\s+#.*$/, '')
+      .trim()
+      .replace(/^["']|["']$/g, '')
+      .replace(/^https?:\/\/github\.com\//i, '')
+      .replace(/\.git$/i, '')
+      .replace(/\/+$/, '');
+  const repo = clean(text.match(/^[ \t]*repo:[ \t]*(.+)$/m)?.[1]);
+  const branch = clean(text.match(/^[ \t]*branch:[ \t]*(.+)$/m)?.[1]) || 'main';
+
+  if (!repo || /YOUR-GITHUB|YOUR-REPOSITORY/i.test(repo))
+    throw new GithubError('The repository name is not set yet in the file the website is serving. Open public/admin/cms/config.yml, replace YOUR-GITHUB-USERNAME/YOUR-REPOSITORY on the repo line, push the change and wait for the deployment to finish.');
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo))
+    throw new GithubError(`The repo line reads "${repo}", which is not in the form owner/repository (for example tss-shubham/Anuranan). Fix the repo line in public/admin/cms/config.yml.`);
   return { repo, branch };
 }
 

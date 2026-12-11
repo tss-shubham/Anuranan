@@ -476,7 +476,6 @@ export default function Publisher() {
           <a href="/" className="flex items-center gap-2 text-sm font-semibold text-teal hover:text-navy">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to the website
           </a>
-          <a href="/admin/cms/" className="text-sm font-semibold text-muted hover:text-navy">Editor (fix old issues)</a>
         </div>
       </header>
 
@@ -516,6 +515,10 @@ export default function Publisher() {
                 {signingIn && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />} Sign in
               </button>
             </form>
+            <p className="mt-4 border-t border-line pt-4 text-sm text-muted">
+              Fixing an old issue instead? Use the{' '}
+              <a href="/admin/cms/" className="font-semibold text-teal underline hover:text-navy">Editor</a>.
+            </p>
           </section>
         ) : (
           <>

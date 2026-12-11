@@ -3,7 +3,7 @@
 
 backend:
   name: github
-  repo: YOUR-GITHUB-USERNAME/YOUR-REPOSITORY   # CHANGE ME, e.g. tnu-sst/anuranan
+  repo: tss-shubham/Anuranan   # CHANGE ME, e.g. tnu-sst/anuranan
   branch: main                                  # CHANGE ME if your main branch has another name
 
 # Where uploaded cover images are saved, and the web path the site uses for them.

@@ -27,7 +27,7 @@ export function EditionCard({ edition }: { edition: Edition }) {
 
       <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
         <div>
-          <h3 className="text-lg font-bold leading-tight text-navy">
+          <h3 className="font-display text-lg font-bold leading-tight text-navy">
             {/* The stretched link makes the whole card clickable and keyboard-focusable */}
             <a href={editionHref(edition.id)} className="after:absolute after:inset-0 after:content-[''] focus:outline-none">
               Volume {edition.volume}
@@ -35,9 +35,11 @@ export function EditionCard({ edition }: { edition: Edition }) {
             </a>
           </h3>
           <p className="mt-0.5 text-sm font-medium text-muted" aria-hidden="true">Issue {pad2(edition.issue)}</p>
+          {edition.theme && <p className="font-serif mt-1.5 text-sm italic text-teal">{edition.theme}</p>}
           <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
             <Calendar className="h-4 w-4 text-teal" aria-hidden="true" />
             {edition.month} {edition.year}
+            {edition.pageCount > 0 && <span className="text-muted/70">&bull; {edition.pageCount} pp</span>}
           </p>
         </div>
 

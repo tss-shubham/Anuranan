@@ -20,38 +20,41 @@ export function Footer() {
   const socials = (Object.keys(ICONS) as (keyof typeof ICONS)[]).filter((k) => SITE.social[k]);
 
   return (
-    <footer className="border-t border-line bg-white text-ink">
-      <div className="mx-auto max-w-7xl px-6 py-14 sm:px-8 lg:px-12">
+    <footer className="border-t border-line bg-navy text-white/80">
+      <div className="mx-auto max-w-7xl px-6 py-12 sm:px-8 sm:py-14 lg:px-12">
         <div className="grid grid-cols-1 items-start gap-10 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <img src="/anuranan-logo.png" alt={SITE.name} className="mb-3 h-7 w-auto object-contain" />
-            <p className="mb-3 max-w-sm text-sm leading-relaxed text-muted">
+          {/* Brand + address */}
+          <div className="space-y-4 md:col-span-7">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+              <img src="/tnu-logo.png" alt={SITE.university} className="h-10 w-auto rounded-lg bg-white px-2 py-1.5 object-contain" />
+              <span className="hidden h-8 w-px bg-white/15 sm:block" aria-hidden="true" />
+              <img src="/anuranan-logo.png" alt={SITE.name} className="h-6 w-auto object-contain brightness-0 invert" />
+            </div>
+            <p className="max-w-md text-xs leading-relaxed text-white/60 sm:text-sm">
               {SITE.tagline}. Dedicated to publishing undergraduate and postgraduate academic research, technological
-              prototypes, and creative scientific inquiry.
+              prototypes, and creative scientific inquiry at {SITE.university}.
             </p>
-            {SITE.issn && <p className="text-sm text-muted">ISSN: {SITE.issn}</p>}
-          </div>
+            {SITE.issn && <p className="text-xs text-white/50 sm:text-sm">ISSN: {SITE.issn}</p>}
 
-          <div className="md:col-span-5">
-            <img src="/tnu-logo.png" alt={SITE.university} className="mb-3 h-12 w-auto object-contain" />
-            <address className="space-y-2 text-sm not-italic text-muted">
-              <p className="flex items-start gap-2">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-aqua" aria-hidden="true" />
-                <span>{SITE.address}</span>
-              </p>
-              <p className="flex items-center gap-2">
-                <Mail className="h-4 w-4 shrink-0 text-aqua" aria-hidden="true" />
-                <a href={`mailto:${SITE.email}`} className="hover:text-teal hover:underline">
-                  {SITE.email}
-                </a>
-              </p>
-            </address>
-          </div>
+            {(SITE.address || SITE.email) && (
+              <address className="space-y-2 pt-1 text-xs not-italic text-white/60 sm:text-sm">
+                {SITE.address && (
+                  <p className="flex items-start gap-2">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-aqua" aria-hidden="true" />
+                    <span>{SITE.address}</span>
+                  </p>
+                )}
+                {SITE.email && (
+                  <p className="flex items-center gap-2">
+                    <Mail className="h-4 w-4 shrink-0 text-aqua" aria-hidden="true" />
+                    <a href={`mailto:${SITE.email}`} className="hover:text-white hover:underline">{SITE.email}</a>
+                  </p>
+                )}
+              </address>
+            )}
 
-          {socials.length > 0 && (
-            <div className="md:col-span-3 md:text-right">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-navy">Connect with us</p>
-              <div className="flex gap-3 md:justify-end">
+            {socials.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 {socials.map((k) => (
                   <a
                     key={k}
@@ -59,7 +62,8 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={ICONS[k].label}
-                    className="flex h-11 w-11 items-center justify-center rounded-full bg-mint text-teal transition-colors hover:bg-teal hover:text-white"
+                    title={ICONS[k].label}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/70 transition-colors hover:border-aqua/50 hover:bg-aqua/15 hover:text-aqua"
                   >
                     <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                       <path d={ICONS[k].d} />
@@ -67,20 +71,35 @@ export function Footer() {
                   </a>
                 ))}
               </div>
-            </div>
-          )}
-        </div>
-      </div>
+            )}
+          </div>
 
-      <div className="border-t border-line bg-surface py-4">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 text-xs text-muted sm:flex-row sm:px-8 lg:px-12">
-          <p>
-            © {new Date().getFullYear()} {SITE.name} | {SITE.university}. All rights reserved.
-          </p>
+          {/* Link columns */}
+          <div className="grid grid-cols-2 gap-6 text-xs sm:text-sm md:col-span-5">
+            <div className="space-y-2.5">
+              <h4 className="text-[11px] font-bold uppercase tracking-[0.18em] text-aqua/90">Navigation</h4>
+              <ul className="space-y-2 text-white/60">
+                <li><a href="#home" className="transition-colors hover:text-white">Home</a></li>
+                <li><a href="#about" className="transition-colors hover:text-white">About {SITE.name}</a></li>
+                <li><a href="#editions" className="transition-colors hover:text-white">Digital Archive</a></li>
+              </ul>
+            </div>
+            <div className="space-y-2.5">
+              <h4 className="text-[11px] font-bold uppercase tracking-[0.18em] text-aqua/90">University</h4>
+              <ul className="space-y-2 text-white/60">
+                <li><a href="https://www.tnu.in/" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">{SITE.university}</a></li>
+                {SITE.email && <li><a href={`mailto:${SITE.email}`} className="transition-colors hover:text-white">Editorial Desk</a></li>}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/50 sm:flex-row">
+          <span>&copy; {new Date().getFullYear()} {SITE.name} | {SITE.university}. All rights reserved.</span>
           <nav aria-label="Footer" className="flex items-center gap-6 font-medium">
-            <a href="#home" className="hover:text-teal">Home</a>
-            <a href="#about" className="hover:text-teal">About</a>
-            <a href="#editions" className="hover:text-teal">Editions</a>
+            <a href="#home" className="hover:text-aqua">Home</a>
+            <a href="#about" className="hover:text-aqua">About</a>
+            <a href="#editions" className="hover:text-aqua">Editions</a>
           </nav>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { BookOpen, Lightbulb, Sparkles } from 'lucide-react';
+import { Award, BookOpen, Lightbulb, Sparkles } from 'lucide-react';
 import { ScienceBackgroundAnimation } from './ScienceBackgroundAnimation';
 import { CoverImage } from './CoverImage';
 import { EDITIONS_OLDEST_FIRST, editionShortTitle } from '../data/magazineData';
@@ -21,7 +21,7 @@ export function AboutSection() {
   ].filter((l) => l.e);
 
   return (
-    <section id="about" className="relative overflow-hidden bg-white py-20 lg:py-28">
+    <section id="about" className="bg-dot-grid relative overflow-hidden bg-white py-20 lg:py-28">
       <ScienceBackgroundAnimation />
       <div aria-hidden="true" className="pointer-events-none absolute left-4 top-10 h-96 w-96 rounded-full bg-mint/80 blur-3xl motion-safe:animate-pulse-glow" />
       <div aria-hidden="true" className="pointer-events-none absolute bottom-6 right-6 h-80 w-80 rounded-full bg-aqua/10 blur-2xl motion-safe:animate-float-reverse" />
@@ -47,6 +47,12 @@ export function AboutSection() {
                   />
                 </a>
               ))}
+              {layers.length > 0 && (
+                <div className="absolute -bottom-3.5 left-2 z-40 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 text-[11px] font-bold text-navy shadow-md sm:left-5">
+                  <Award className="h-3.5 w-3.5 shrink-0 text-teal" aria-hidden="true" />
+                  Academic Excellence
+                </div>
+              )}
             </div>
           </div>
 
@@ -55,7 +61,7 @@ export function AboutSection() {
               <span className="text-xs font-bold uppercase tracking-[0.25em] text-teal">About</span>
               <div className="h-px w-8 bg-aqua" aria-hidden="true" />
             </div>
-            <h2 className="mb-5 text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">About Anuranan</h2>
+            <h2 className="font-display mb-5 text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">About {SITE.name}</h2>
             <p className="mb-10 text-base leading-relaxed text-ink sm:text-lg">
               {SITE.name} is the e-Magazine of the {SITE.school} (SST), {SITE.university}. It is a platform for
               students, scholars and faculty to share their research, ideas and innovations in science, engineering

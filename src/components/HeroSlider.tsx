@@ -17,11 +17,13 @@ export function HeroSlider() {
   // Auto-advance, always on (except when the device asks for reduced motion).
   // It used to pause on mouse hover over the whole section, which — since the
   // section fills most of the screen — meant it froze on almost any visit.
+  // A timer per photo (not one repeating timer), so clicking a dot restarts the
+  // full 6 seconds and the dot's progress bar always stays in step with it.
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => setCurrent((c) => (c + 1) % count), AUTO_MS);
-    return () => clearInterval(t);
-  }, [count]);
+    const t = setTimeout(() => setCurrent((c) => (c + 1) % count), AUTO_MS);
+    return () => clearTimeout(t);
+  }, [current, count]);
 
   // The three most recent covers for the fanned stack: oldest-of-the-three in back, latest in front.
   const [thirdNewest, secondNewest, newest] = EDITIONS_OLDEST_FIRST.slice(-3);
@@ -106,9 +108,18 @@ export function HeroSlider() {
                 onClick={() => go(i)}
                 aria-label={`Show photo ${i + 1} of ${count}`}
                 aria-current={i === current}
-                className="flex h-5 w-8 items-center justify-center"
+                className="flex h-5 items-center justify-center px-0.5"
               >
-                <span className={`block h-1.5 rounded-full transition-all ${i === current ? 'w-7 bg-aqua' : 'w-2.5 bg-white/30 hover:bg-white/50'}`} />
+                {/* Active dot: a wide track that fills with colour as the timer runs. Others: small dots. */}
+                <span
+                  className={`relative block h-1.5 overflow-hidden rounded-full transition-all duration-500 ease-out ${
+                    i === current ? 'w-10 bg-white/25' : 'w-2.5 bg-white/30 hover:bg-white/50'
+                  }`}
+                >
+                  {i === current && (
+                    <span className="absolute inset-0 origin-left rounded-full bg-aqua motion-safe:animate-dot-progress" />
+                  )}
+                </span>
               </button>
             ))}
           </div>

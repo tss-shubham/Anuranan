@@ -3,7 +3,7 @@
 
 backend:
   name: github
-  repo: tss-shubham/Anuranan   # CHANGE ME, e.g. tnu-sst/anuranan
+  repo: tss-shubham/Anuranan
   branch: main                                  # CHANGE ME if your main branch has another name
 
 # Where uploaded cover images are saved, and the web path the site uses for them.
@@ -71,8 +71,11 @@ collections:
           - name: social
             label: Social links
             widget: object
-            hint: 'Paste the full web address of each profile. Empty ones are hidden.'
+            hint: 'Paste the full web address of each profile (it must start with https://). Empty ones are hidden from the website.'
             fields:
-              - { name: youtube, label: YouTube, widget: string, required: false }
-              - { name: linkedin, label: LinkedIn, widget: string, required: false }
-              - { name: instagram, label: Instagram, widget: string, required: false }
+              - { name: instagram, label: Instagram, widget: string, required: false, pattern: ['^https?://.+', 'Paste the full address, starting with https://'] }
+              - { name: facebook, label: Facebook, widget: string, required: false, pattern: ['^https?://.+', 'Paste the full address, starting with https://'] }
+              - { name: x, label: 'X (Twitter)', widget: string, required: false, pattern: ['^https?://.+', 'Paste the full address, starting with https://'] }
+              - { name: linkedin, label: LinkedIn, widget: string, required: false, pattern: ['^https?://.+', 'Paste the full address, starting with https://'] }
+              - { name: youtube, label: YouTube, widget: string, required: false, pattern: ['^https?://.+', 'Paste the full address, starting with https://'] }
+              - { name: whatsapp, label: 'WhatsApp channel or group link', widget: string, required: false, pattern: ['^https?://.+', 'Paste the full address, starting with https://'] }

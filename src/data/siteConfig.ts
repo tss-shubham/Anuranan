@@ -13,7 +13,7 @@ const DEFAULTS = {
   address: '',
   email: '',
   issn: '',
-  social: { youtube: '', linkedin: '', instagram: '' },
+  social: { instagram: '', facebook: '', x: '', linkedin: '', youtube: '', whatsapp: '' },
 };
 
 type Saved = Partial<Omit<typeof DEFAULTS, 'social'>> & { social?: Partial<typeof DEFAULTS.social> };

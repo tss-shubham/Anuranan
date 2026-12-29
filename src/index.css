@@ -20,7 +20,13 @@
   --animate-pulse-glow: pulseGlow 6s ease-in-out infinite;
   --animate-spin-slow: spinSlow 35s linear infinite;
   --animate-fade-in: fadeIn 0.25s ease-out;
+  /* The hero's active dot fills up over this time. Keep it equal to AUTO_MS in HeroSlider.tsx (6000 ms). */
+  --animate-dot-progress: dotProgress 6s linear forwards;
 
+  @keyframes dotProgress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
   @keyframes floatSlow {
     0%, 100% { transform: translateY(0) rotate(0deg); }
     50% { transform: translateY(-12px) rotate(3deg); }

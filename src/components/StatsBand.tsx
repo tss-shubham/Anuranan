@@ -33,12 +33,12 @@ export function StatsBand() {
   return (
     <section aria-label="Magazine at a glance" className="relative z-20 mx-auto -mt-8 max-w-4xl px-4 sm:-mt-10 sm:px-6">
       <dl
-        className={`grid grid-cols-1 divide-y divide-line rounded-2xl border border-mint-deep bg-white px-4 py-2 shadow-[0_12px_32px_rgba(16,43,63,0.1)] sm:divide-x sm:divide-y-0 sm:px-8 sm:py-6 ${
+        className={`grid grid-cols-1 divide-y divide-line rounded-2xl border border-mint-deep bg-white px-4 py-2 shadow-[0_12px_32px_rgba(16,43,63,0.1)] sm:divide-x sm:divide-y-0 sm:px-4 sm:py-6 ${
           stats.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
         }`}
       >
         {stats.map(({ icon: Icon, value, label, detail }) => (
-          <div key={label} className="flex items-center gap-3.5 py-3.5 sm:gap-4 sm:py-0">
+          <div key={label} className="flex items-center gap-3.5 px-2 py-3.5 sm:gap-4 sm:px-6 sm:py-0">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-mint-deep bg-mint text-teal sm:h-11 sm:w-11">
               <Icon className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
             </div>
@@ -47,7 +47,7 @@ export function StatsBand() {
                 <dd className="text-xl font-extrabold leading-none tracking-tight text-navy sm:text-2xl">{value}</dd>
                 <dt className="text-[10px] font-bold uppercase tracking-widest text-teal">{label}</dt>
               </div>
-              <dd className="mt-1 truncate text-xs text-muted">{detail}</dd>
+              <dd className="mt-1 text-xs leading-snug text-muted">{detail}</dd>
             </div>
           </div>
         ))}

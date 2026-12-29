@@ -43,7 +43,7 @@ export function AboutSection() {
                     src={e.coverImage}
                     alt={`Anuranan ${editionShortTitle(e)} cover`}
                     label={editionShortTitle(e)}
-                    className="h-full w-full"
+                    className="absolute inset-0 h-full w-full"
                   />
                 </a>
               ))}

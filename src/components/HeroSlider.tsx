@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen } from 'lucide-react';
-import { CAMPUS_SLIDES, LATEST_EDITION, pad2 } from '../data/magazineData';
+import { CAMPUS_SLIDES, EDITIONS_OLDEST_FIRST, LATEST_EDITION, pad2 } from '../data/magazineData';
 import { editionHref } from '../hooks/useHashRoute';
 import { SITE } from '../data/siteConfig';
 import { CoverImage } from './CoverImage';
@@ -9,28 +9,28 @@ const AUTO_MS = 6000;
 
 export function HeroSlider() {
   const [current, setCurrent] = useState(0);
-  const [paused, setPaused] = useState(false);
   const touchX = useRef<number | null>(null);
   const count = CAMPUS_SLIDES.length;
 
   const go = (i: number) => setCurrent((i + count) % count);
 
-  // Auto-advance, but not while hovered/focused, or when the device asks for reduced motion
+  // Auto-advance, always on (except when the device asks for reduced motion).
+  // It used to pause on mouse hover over the whole section, which — since the
+  // section fills most of the screen — meant it froze on almost any visit.
   useEffect(() => {
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const t = setInterval(() => setCurrent((c) => (c + 1) % count), AUTO_MS);
     return () => clearInterval(t);
-  }, [paused, count]);
+  }, [count]);
+
+  // The three most recent covers for the fanned stack: oldest-of-the-three in back, latest in front.
+  const [thirdNewest, secondNewest, newest] = EDITIONS_OLDEST_FIRST.slice(-3);
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label="Campus photos"
       className="relative overflow-hidden bg-navy text-white"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
       onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
         if (touchX.current === null) return;
@@ -114,22 +114,30 @@ export function HeroSlider() {
           </div>
         </div>
 
-        {/* Right: fanned 3-card stack of the latest edition's cover */}
-        {LATEST_EDITION && (
+        {/* Right: fanned stack of the most recent real covers, newest in front */}
+        {newest && (
           <div className="flex justify-center lg:col-span-5 lg:justify-end">
             <a
-              href={editionHref(LATEST_EDITION.id)}
-              aria-label={`Open the latest edition, Volume ${LATEST_EDITION.volume} Issue ${pad2(LATEST_EDITION.issue)}`}
-              className="group relative isolate h-[320px] w-[230px] max-w-full sm:h-[380px] sm:w-[280px]"
+              href={editionHref(newest.id)}
+              aria-label={`Open the latest edition, Volume ${newest.volume} Issue ${pad2(newest.issue)}`}
+              className="group relative isolate h-[336px] w-[244px] max-w-full sm:h-[396px] sm:w-[300px]"
             >
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 z-[1] rounded-3xl border border-white/10 bg-[#0f223d] shadow-xl transition-transform duration-300 [transform:translate(-14px,10px)_rotate(-7deg)] group-hover:[transform:translate(-20px,12px)_rotate(-8.5deg)]"
-              />
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 z-[2] rounded-3xl border border-aqua/30 bg-[#0c4a4e] shadow-xl transition-transform duration-300 [transform:translate(14px,10px)_rotate(7deg)] group-hover:[transform:translate(20px,12px)_rotate(8.5deg)]"
-              />
+              {thirdNewest && thirdNewest.id !== newest.id && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 z-[1] origin-bottom overflow-hidden rounded-3xl border border-slate-700/80 shadow-xl transition-transform duration-300 [transform:translate(-12px,10px)_rotate(-6deg)] sm:[transform:translate(-20px,12px)_rotate(-7deg)] sm:group-hover:[transform:translate(-26px,14px)_rotate(-8.5deg)]"
+                >
+                  <CoverImage src={thirdNewest.coverImage} alt="" label="" className="absolute inset-0 h-full w-full brightness-[0.55]" />
+                </span>
+              )}
+              {secondNewest && secondNewest.id !== newest.id && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 z-[2] origin-bottom overflow-hidden rounded-3xl border border-aqua/40 shadow-xl transition-transform duration-300 [transform:translate(12px,10px)_rotate(6deg)] sm:[transform:translate(20px,12px)_rotate(7deg)] sm:group-hover:[transform:translate(26px,14px)_rotate(8.5deg)]"
+                >
+                  <CoverImage src={secondNewest.coverImage} alt="" label="" className="absolute inset-0 h-full w-full brightness-[0.7]" />
+                </span>
+              )}
               <span className="relative z-[3] flex h-full w-full flex-col justify-between overflow-hidden rounded-3xl border border-line bg-white p-5 shadow-[0_28px_60px_-16px_rgba(0,0,0,0.55)] transition-transform duration-300 group-hover:-translate-y-1 sm:p-6">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">{SITE.school.replace('School of ', '')}</span>
@@ -137,16 +145,16 @@ export function HeroSlider() {
                 </div>
                 <div className="my-auto overflow-hidden rounded-xl">
                   <CoverImage
-                    src={LATEST_EDITION.coverImage}
-                    alt={`Anuranan Vol ${LATEST_EDITION.volume} · Issue ${pad2(LATEST_EDITION.issue)} cover`}
-                    label={`Vol ${LATEST_EDITION.volume} · Issue ${pad2(LATEST_EDITION.issue)}`}
+                    src={newest.coverImage}
+                    alt={`Anuranan Vol ${newest.volume} · Issue ${pad2(newest.issue)} cover`}
+                    label={`Vol ${newest.volume} · Issue ${pad2(newest.issue)}`}
                     priority
                     className="aspect-[3/4] w-full"
                   />
                 </div>
                 <div className="flex items-center justify-between border-t border-line pt-3 text-[11px] font-semibold">
-                  <span className="text-navy">Vol. {LATEST_EDITION.volume} &bull; Issue {pad2(LATEST_EDITION.issue)}</span>
-                  <span className="text-teal">{LATEST_EDITION.month} {LATEST_EDITION.year}</span>
+                  <span className="text-navy">Vol. {newest.volume} &bull; Issue {pad2(newest.issue)}</span>
+                  <span className="text-teal">{newest.month} {newest.year}</span>
                 </div>
               </span>
             </a>

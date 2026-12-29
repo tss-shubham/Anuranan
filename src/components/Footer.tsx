@@ -28,7 +28,7 @@ export function Footer() {
             <div className="flex flex-wrap items-center gap-3 sm:gap-4">
               <img src="/tnu-logo.png" alt={SITE.university} className="h-10 w-auto rounded-lg bg-white px-2 py-1.5 object-contain" />
               <span className="hidden h-8 w-px bg-white/15 sm:block" aria-hidden="true" />
-              <img src="/anuranan-logo.png" alt={SITE.name} className="h-6 w-auto object-contain brightness-0 invert" />
+              <img src="/anuranan-logo.png" alt={SITE.name} className="h-10 w-auto rounded-lg bg-white px-3 py-2 object-contain" />
             </div>
             <p className="max-w-md text-xs leading-relaxed text-white/60 sm:text-sm">
               {SITE.tagline}. Dedicated to publishing undergraduate and postgraduate academic research, technological
@@ -94,13 +94,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/50 sm:flex-row">
+        <div className="mt-10 border-t border-white/10 pt-6 text-center text-xs text-white/50 sm:text-left">
           <span>&copy; {new Date().getFullYear()} {SITE.name} | {SITE.university}. All rights reserved.</span>
-          <nav aria-label="Footer" className="flex items-center gap-6 font-medium">
-            <a href="#home" className="hover:text-aqua">Home</a>
-            <a href="#about" className="hover:text-aqua">About</a>
-            <a href="#editions" className="hover:text-aqua">Editions</a>
-          </nav>
         </div>
       </div>
     </footer>

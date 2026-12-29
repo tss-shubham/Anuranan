@@ -14,13 +14,14 @@ export function EditionCard({ edition }: { edition: Edition }) {
         </span>
       )}
 
-      <div className="aspect-[3/4] bg-mint p-3 sm:p-4">
-        <div className="h-full overflow-hidden rounded-xl bg-white shadow-md transition-shadow duration-300 group-hover:shadow-xl">
+      {/* Fixed-size frame: the cover is pinned inside it, so every card is the same height whatever the image's own shape */}
+      <div className="relative aspect-[3/4] w-full shrink-0 overflow-hidden bg-mint">
+        <div className="absolute inset-3 overflow-hidden rounded-xl bg-white shadow-md transition-shadow duration-300 group-hover:shadow-xl sm:inset-4">
           <CoverImage
             src={edition.coverImage}
             alt={`Anuranan ${editionShortTitle(edition)} cover`}
             label={editionShortTitle(edition)}
-            className="h-full w-full transition-transform duration-700 motion-safe:group-hover:scale-105"
+            className="absolute inset-0 h-full w-full transition-transform duration-700 motion-safe:group-hover:scale-105"
           />
         </div>
       </div>

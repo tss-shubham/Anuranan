@@ -13,5 +13,11 @@
     "linkedin": "",
     "youtube": "",
     "whatsapp": ""
+  },
+  "about": {
+    "heading": "",
+    "text": "hi",
+    "badge": "",
+    "features": []
   }
 }

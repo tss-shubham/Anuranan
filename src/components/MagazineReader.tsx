@@ -172,14 +172,6 @@ function Viewer({ edition }: { edition: Edition }) {
           >
             Open on archive.org <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
-          <a
-            href={archiveDownloadUrl(edition)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-9 items-center text-navy hover:text-teal hover:underline"
-          >
-            {edition.pdfFile ? 'Download PDF' : 'Download files'}
-          </a>
         </div>
       </div>
     </section>
@@ -324,9 +316,10 @@ export function MagazineReader({ edition }: { edition: Edition }) {
       </section>
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
+        {/* The reader must stay wider than ~800px, or archive.org switches itself to single-page. Side-by-side only from xl. */}
+        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
           {/* Main column */}
-          <div className="min-w-0 space-y-6 lg:col-span-8">
+          <div className="min-w-0 space-y-6">
             <Viewer key={edition.id} edition={edition} />
 
             <section className={`${card} space-y-6 p-5 sm:p-7`}>
@@ -372,7 +365,7 @@ export function MagazineReader({ edition }: { edition: Edition }) {
           </div>
 
           {/* Sidebar */}
-          <aside className="min-w-0 space-y-5 lg:sticky lg:top-24 lg:col-span-4">
+          <aside className="min-w-0 space-y-5 xl:sticky xl:top-24">
             <div className={`${card} p-5`}>
               <div className="flex items-start gap-4">
                 <div className="aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-xl border border-line bg-mint shadow-md">

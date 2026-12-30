@@ -69,11 +69,6 @@ export function Navbar({ activeSection, isReaderOpen }: NavbarProps) {
               </a>
             );
           })}
-          {isReaderOpen && (
-            <a href="#editions" className="ml-1 rounded-full bg-navy px-4 py-1.5 text-xs font-semibold text-white hover:bg-teal">
-              Back to archive
-            </a>
-          )}
         </nav>
 
         {/* Right: search, CTA, mobile toggle */}

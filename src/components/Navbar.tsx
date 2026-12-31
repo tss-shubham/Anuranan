@@ -34,7 +34,14 @@ export function Navbar({ activeSection, isReaderOpen }: NavbarProps) {
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
         {/* Left: university + magazine lockup */}
         <div className="flex min-w-0 shrink items-center gap-2 sm:gap-4">
-          <a href="#home" aria-label={`${SITE.university} home`} className="shrink-0">
+          <a
+            href="https://www.tnu.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Visit ${SITE.university} website (opens in a new tab)`}
+            title={`${SITE.university} (tnu.in)`}
+            className="shrink-0 transition-opacity hover:opacity-85"
+          >
             <img src="/tnu-logo.png" alt={SITE.university} className="h-8 w-auto object-contain sm:h-10" />
           </a>
           <span className="h-7 w-px shrink-0 bg-line" aria-hidden="true" />

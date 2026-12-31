@@ -44,7 +44,16 @@ export function Footer() {
           {/* Brand + address */}
           <div className="space-y-4 md:col-span-7">
             <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-              <img src="/tnu-logo.png" alt={SITE.university} className="h-10 w-auto rounded-lg bg-white px-2 py-1.5 object-contain" />
+              <a
+                href="https://www.tnu.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Visit ${SITE.university} website (opens in a new tab)`}
+                title={`${SITE.university} (tnu.in)`}
+                className="shrink-0 rounded-lg transition-opacity hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aqua"
+              >
+                <img src="/tnu-logo.png" alt={SITE.university} className="h-10 w-auto rounded-lg bg-white px-2 py-1.5 object-contain" />
+              </a>
               <span className="hidden h-8 w-px bg-white/15 sm:block" aria-hidden="true" />
               <img src="/anuranan-logo.png" alt={SITE.name} className="h-10 w-auto rounded-lg bg-white px-3 py-2 object-contain" />
             </div>

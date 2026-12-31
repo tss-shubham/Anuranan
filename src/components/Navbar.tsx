@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ChevronRight, Menu, Search, X } from 'lucide-react';
 import { SITE } from '../data/siteConfig';
-import { LATEST_EDITION } from '../data/magazineData';
-import { editionHref } from '../hooks/useHashRoute';
 
 interface NavbarProps {
   activeSection: string;
@@ -17,7 +15,6 @@ const LINKS = [
 
 export function Navbar({ activeSection, isReaderOpen }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const latestHref = LATEST_EDITION ? editionHref(LATEST_EDITION.id) : '#editions';
 
   // Close the mobile menu with the Escape key
   useEffect(() => {
@@ -71,24 +68,17 @@ export function Navbar({ activeSection, isReaderOpen }: NavbarProps) {
           })}
         </nav>
 
-        {/* Right: search, CTA, mobile toggle */}
+        {/* Right: search, mobile menu toggle */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={jumpToSearch}
             aria-label="Search editions"
             title="Search editions"
-            className="hidden h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-muted transition-colors hover:border-aqua hover:bg-mint hover:text-navy sm:inline-flex"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-muted transition-colors hover:border-aqua hover:bg-mint hover:text-navy"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
           </button>
-
-          <a
-            href={latestHref}
-            className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-navy px-3 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-teal sm:px-4 sm:text-xs"
-          >
-            Latest Issue
-          </a>
 
           <button
             type="button"

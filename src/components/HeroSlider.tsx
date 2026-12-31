@@ -1,11 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen } from 'lucide-react';
-import { CAMPUS_SLIDES, EDITIONS_OLDEST_FIRST, LATEST_EDITION, pad2 } from '../data/magazineData';
+import { CAMPUS_SLIDES, EDITIONS_OLDEST_FIRST, LATEST_EDITION, editionShortTitle, pad2 } from '../data/magazineData';
 import { editionHref } from '../hooks/useHashRoute';
 import { SITE } from '../data/siteConfig';
 import { CoverImage } from './CoverImage';
 
 const AUTO_MS = 6000;
+/**
+ * Where each card sits in the fan. Slot 0 = front, 1 = peeking out on the right, 2 = on the left.
+ * Every card keeps the same "translate + rotate" shape, so moving from one slot to another animates smoothly.
+ */
+const SLOT_CLASS = [
+  'z-30 hover:-translate-y-1',
+  'z-20 [transform:translate(12px,10px)_rotate(6deg)] sm:[transform:translate(20px,12px)_rotate(7deg)] sm:hover:[transform:translate(26px,14px)_rotate(8.5deg)]',
+  'z-10 [transform:translate(-12px,10px)_rotate(-6deg)] sm:[transform:translate(-20px,12px)_rotate(-7deg)] sm:hover:[transform:translate(-26px,14px)_rotate(-8.5deg)]',
+];
 
 export function HeroSlider() {
   const [current, setCurrent] = useState(0);
@@ -25,8 +34,13 @@ export function HeroSlider() {
     return () => clearTimeout(t);
   }, [current, count]);
 
-  // The three most recent covers for the fanned stack: oldest-of-the-three in back, latest in front.
-  const [thirdNewest, secondNewest, newest] = EDITIONS_OLDEST_FIRST.slice(-3);
+  // The three newest editions, newest first. Rebuilt from the edition files, so a new issue
+  // takes its place here automatically and the oldest of the three drops out.
+  const stack = EDITIONS_OLDEST_FIRST.slice(-3).reverse();
+  const stackCount = stack.length;
+  const [front, setFront] = useState(0);
+  const stackTouchX = useRef<number | null>(null);
+  const goStack = (i: number) => setFront(((i % stackCount) + stackCount) % stackCount);
 
   return (
     <section
@@ -125,50 +139,92 @@ export function HeroSlider() {
           </div>
         </div>
 
-        {/* Right: fanned stack of the most recent real covers, newest in front */}
-        {newest && (
+        {/* Right: the three newest editions as a fanned stack. Click a card behind to bring it forward. */}
+        {stackCount > 0 && (
           <div className="flex justify-center lg:col-span-5 lg:justify-end">
-            <a
-              href={editionHref(newest.id)}
-              aria-label={`Open the latest edition, Volume ${newest.volume} Issue ${pad2(newest.issue)}`}
-              className="group relative isolate h-[336px] w-[244px] max-w-full sm:h-[396px] sm:w-[300px]"
+            <div
+              role="group"
+              aria-label="The three newest editions"
+              className="relative isolate h-[336px] w-[244px] max-w-full sm:h-[396px] sm:w-[300px]"
+              onTouchStart={(e) => {
+                e.stopPropagation(); // a swipe here changes the cards, not the campus photo
+                stackTouchX.current = e.touches[0].clientX;
+              }}
+              onTouchEnd={(e) => {
+                e.stopPropagation();
+                if (stackTouchX.current === null) return;
+                const dx = e.changedTouches[0].clientX - stackTouchX.current;
+                if (Math.abs(dx) > 40) goStack(front + (dx < 0 ? 1 : -1));
+                stackTouchX.current = null;
+              }}
             >
-              {thirdNewest && thirdNewest.id !== newest.id && (
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-0 z-[1] origin-bottom overflow-hidden rounded-3xl border border-slate-700/80 shadow-xl transition-transform duration-300 [transform:translate(-12px,10px)_rotate(-6deg)] sm:[transform:translate(-20px,12px)_rotate(-7deg)] sm:group-hover:[transform:translate(-26px,14px)_rotate(-8.5deg)]"
-                >
-                  <CoverImage src={thirdNewest.coverImage} alt="" label="" className="absolute inset-0 h-full w-full brightness-[0.55]" />
-                </span>
-              )}
-              {secondNewest && secondNewest.id !== newest.id && (
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-0 z-[2] origin-bottom overflow-hidden rounded-3xl border border-aqua/40 shadow-xl transition-transform duration-300 [transform:translate(12px,10px)_rotate(6deg)] sm:[transform:translate(20px,12px)_rotate(7deg)] sm:group-hover:[transform:translate(26px,14px)_rotate(8.5deg)]"
-                >
-                  <CoverImage src={secondNewest.coverImage} alt="" label="" className="absolute inset-0 h-full w-full brightness-[0.7]" />
-                </span>
-              )}
-              <span className="relative z-[3] flex h-full w-full flex-col justify-between overflow-hidden rounded-3xl border border-line bg-white p-5 shadow-[0_28px_60px_-16px_rgba(0,0,0,0.55)] transition-transform duration-300 group-hover:-translate-y-1 sm:p-6">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">{SITE.school.replace('School of ', '')}</span>
-                  <span className="rounded-full bg-teal px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">Latest</span>
-                </div>
-                <div className="my-auto overflow-hidden rounded-xl">
-                  <CoverImage
-                    src={newest.coverImage}
-                    alt={`Anuranan Vol ${newest.volume} · Issue ${pad2(newest.issue)} cover`}
-                    label={`Vol ${newest.volume} · Issue ${pad2(newest.issue)}`}
-                    priority
-                    className="aspect-[3/4] w-full"
-                  />
-                </div>
-                <div className="flex items-center justify-between border-t border-line pt-3 text-[11px] font-semibold">
-                  <span className="text-navy">Vol. {newest.volume} &bull; Issue {pad2(newest.issue)}</span>
-                  <span className="text-teal">{newest.month} {newest.year}</span>
-                </div>
-              </span>
-            </a>
+              {stack.map((e, i) => {
+                const slot = (i - front + stackCount) % stackCount;
+                const isFront = slot === 0;
+                const title = `Vol. ${e.volume} \u2022 Issue ${pad2(e.issue)}`;
+                return (
+                  <div
+                    key={e.id}
+                    className={`absolute inset-0 origin-bottom transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${SLOT_CLASS[slot]}`}
+                  >
+                    <div
+                      className={`relative h-full w-full overflow-hidden rounded-3xl border bg-white transition-shadow duration-700 ${
+                        isFront ? 'border-line shadow-[0_28px_60px_-16px_rgba(0,0,0,0.55)]' : 'border-aqua/40 shadow-xl'
+                      }`}
+                    >
+                      {/* Front face: the full card with details */}
+                      <div className="flex h-full flex-col justify-between p-5 sm:p-6">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">{SITE.school.replace('School of ', '')}</span>
+                          {i === 0 && (
+                            <span className="rounded-full bg-teal px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">Latest</span>
+                          )}
+                        </div>
+                        <div className="my-auto overflow-hidden rounded-xl">
+                          <CoverImage
+                            src={e.coverImage}
+                            alt={isFront ? `Anuranan ${editionShortTitle(e)} cover` : ''}
+                            label={editionShortTitle(e)}
+                            priority
+                            className="aspect-[3/4] w-full"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between border-t border-line pt-3 text-[11px] font-semibold">
+                          <span className="text-navy">{title}</span>
+                          <span className="text-teal">{e.month} {e.year}</span>
+                        </div>
+                      </div>
+
+                      {/* Back faces: the cover fills the whole card and fades away as the card moves to the front */}
+                      <div
+                        aria-hidden="true"
+                        className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${
+                          isFront ? 'opacity-0' : 'opacity-100'
+                        }`}
+                      >
+                        <CoverImage src={e.coverImage} alt="" label="" className="absolute inset-0 h-full w-full brightness-[0.65]" />
+                      </div>
+                    </div>
+
+                    {isFront ? (
+                      <a
+                        href={editionHref(e.id)}
+                        aria-label={`Open ${editionShortTitle(e)}${i === 0 ? ', the latest edition' : ''}`}
+                        className="absolute inset-0 z-10 rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-aqua"
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => goStack(i)}
+                        aria-label={`Bring ${editionShortTitle(e)} to the front`}
+                        className="absolute inset-0 z-10 cursor-pointer rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-aqua"
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
           </div>
         )}
       </div>

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
 import {
-  ArrowLeft, CircleCheck, ExternalLink, FileText, ImagePlus, Info, KeyRound, Loader2, LogOut, TriangleAlert, Upload, X,
+  CircleCheck, ExternalLink, FileText, ImagePlus, Info, KeyRound, Loader2, LogOut, TriangleAlert, Upload, X,
 } from 'lucide-react';
+import { SITE } from '../data/siteConfig';
+import { AdminFooter, AdminHeader, AdminStage } from './AdminShell';
 import { EDITIONS_OLDEST_FIRST, LATEST_EDITION, findEdition } from '../data/magazineData';
 import { MONTHS, formatBytes, formatDuration, isValidArchiveId, namesFor, suggestNext } from './lib/naming';
 import { imageToJpeg, looksLikePdf, readPdf, type PdfReadResult } from './lib/pdfTools';
@@ -14,17 +16,19 @@ import { clearCredentials, loadCredentials, saveCredentials, type Credentials } 
 /* ---------------------------------------------------------------- small helpers */
 
 const inputCls =
-  'h-11 w-full rounded-lg border border-mint-deep bg-white px-3 text-sm text-ink shadow-xs placeholder:text-muted/60 focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/30 disabled:bg-surface disabled:text-muted';
+  'h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-[#04101C] placeholder:text-slate-400 focus:border-[#0F766E] focus:outline-none focus:ring-[3px] focus:ring-[#0F766E]/15 disabled:bg-slate-50 disabled:text-slate-500';
+/** The white card used on the dark stage: a crisp border and a deep soft shadow. */
+const editorialCard = 'rounded-xl border border-[#DCE5E8] bg-white shadow-[0_24px_60px_-28px_rgba(0,0,0,0.78)]';
 const btnPrimary =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-teal px-5 text-sm font-semibold text-white transition-colors hover:bg-navy disabled:cursor-not-allowed disabled:bg-muted/40';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0F766E] px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0D645D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
 const btnSecondary =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-mint-deep bg-white px-4 text-sm font-semibold text-navy transition-colors hover:bg-mint disabled:cursor-not-allowed disabled:opacity-50';
 
 function Card({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6" aria-label={title}>
-      <h2 className="mb-4 flex items-center gap-3 text-lg font-bold text-navy">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-teal text-sm font-bold text-white" aria-hidden="true">{n}</span>
+    <section className={`${editorialCard} p-5 sm:p-7`} aria-label={title}>
+      <h2 className="mb-4 flex items-center gap-3 text-lg font-bold tracking-tight text-[#04101C]">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0F766E] text-sm font-bold text-white" aria-hidden="true">{n}</span>
         {title}
       </h2>
       {children}
@@ -109,6 +113,8 @@ export default function Publisher() {
   const [tokenIn, setTokenIn] = useState('');
   const [accessIn, setAccessIn] = useState('');
   const [secretIn, setSecretIn] = useState('');
+  const [reveal, setReveal] = useState({ token: false, access: false, secret: false });
+  const [elapsed, setElapsed] = useState(0);
 
   /* PDF + cover */
   const [file, setFile] = useState<File | null>(null);
@@ -192,6 +198,16 @@ export default function Publisher() {
       .catch((e) => setSignInError(errText(e)))
       .finally(() => setBooting(false));
   }, []);
+
+  // The "session active" clock in the signed-in card
+  const signedIn = !!creds && !!repoInfo;
+  useEffect(() => {
+    if (!signedIn) return;
+    setElapsed(0);
+    const t0 = Date.now();
+    const id = setInterval(() => setElapsed(Math.floor((Date.now() - t0) / 1000)), 1000);
+    return () => clearInterval(id);
+  }, [signedIn]);
 
   // Bring the progress into view when publishing starts, fails or finishes (it sits below the form).
   useEffect(() => {
@@ -288,6 +304,10 @@ export default function Publisher() {
   const signIn = async (e: FormEvent) => {
     e.preventDefault();
     setSignInError(null);
+    if (!tokenIn.trim() || !accessIn.trim() || !secretIn.trim()) {
+      setSignInError('Please enter your GitHub token and both archive.org keys to sign in.');
+      return;
+    }
     setSigningIn(true);
     try {
       const rs = await loadRepoSettings();
@@ -299,6 +319,7 @@ export default function Publisher() {
       setTokenIn('');
       setAccessIn('');
       setSecretIn('');
+      setReveal({ token: false, access: false, secret: false });
     } catch (err) {
       setSignInError(errText(err));
     } finally {
@@ -469,65 +490,119 @@ export default function Publisher() {
     save: 'Save the edition to GitHub',
   };
 
-  return (
-    <div className="min-h-screen bg-surface">
-      <header className="border-b border-line bg-white">
-        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
-          <a href="/" className="flex items-center gap-2 text-sm font-semibold text-teal hover:text-navy">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to the website
-          </a>
-        </div>
-      </header>
+  const fmtElapsed = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')} elapsed`;
+  const editionCount = EDITIONS_OLDEST_FIRST.length;
 
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">Anuranan Publisher</h1>
-          <p className="mt-1 text-sm text-muted">Choose the PDF, check the details, press Publish. The cover, page count, upload and website update are done for you.</p>
-        </div>
+  /** A password-style box with the Show / Hide switch from the sign-in design. */
+  const secretBox = (id: string, key: 'token' | 'access' | 'secret', value: string, set: (v: string) => void, placeholder?: string) => (
+    <div className="relative">
+      <input
+        id={id}
+        type={reveal[key] ? 'text' : 'password'}
+        autoComplete="off"
+        spellCheck={false}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => set(e.target.value)}
+        className={`${inputCls} pr-16`}
+      />
+      <button
+        type="button"
+        onClick={() => setReveal((r) => ({ ...r, [key]: !r[key] }))}
+        aria-label={`${reveal[key] ? 'Hide' : 'Show'} ${id === 'token' ? 'GitHub token' : id === 'akey' ? 'archive.org access key' : 'archive.org secret key'}`}
+        className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded px-2 py-1.5 text-xs font-semibold text-slate-500 hover:text-[#0F766E]"
+      >
+        {reveal[key] ? 'Hide' : 'Show'}
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="relative flex min-h-screen flex-col bg-[#04101C] font-sans antialiased">
+      <AdminStage />
+      <AdminHeader />
+
+      <main className={`relative z-10 flex-1 px-4 py-10 sm:px-6 sm:py-14 ${signedIn ? '' : 'flex flex-col justify-center'}`}>
+        <div className={`mx-auto w-full ${signedIn ? 'max-w-3xl space-y-6' : 'max-w-lg'}`}>
+          <div className={signedIn ? 'space-y-2' : 'mb-7 space-y-2 text-center sm:mb-8'}>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-300">{SITE.university} &middot; Editorial Access</p>
+            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Anuranan Publisher</h1>
+            <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+              {signedIn
+                ? 'Choose the PDF, check the details, press Publish. The cover, page count, upload and website update are done for you.'
+                : 'Sign in with your session credentials to manage editions.'}
+            </p>
+          </div>
 
         {booting ? (
-          <div className="flex items-center gap-3 text-sm text-muted"><Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Loading…</div>
+          <div className="flex items-center justify-center gap-3 text-sm text-slate-300"><Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Loading…</div>
         ) : !creds || !repoInfo ? (
           /* ---------------- sign in */
-          <section className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6" aria-label="Sign in">
-            <h2 className="mb-1 flex items-center gap-2 text-lg font-bold text-navy"><KeyRound className="h-5 w-5 text-teal" aria-hidden="true" /> Sign in</h2>
-            <p className="mb-5 text-sm text-muted">
-              These are kept only in this browser tab and erased when you close it or press Sign out. How to get them: see ADMIN-GUIDE.md, Part 1, step 6.
-            </p>
-            <form onSubmit={signIn} className="space-y-4">
+          <section className={`${editorialCard} space-y-5 p-6 sm:p-8`} aria-label="Sign in">
+            <div className="space-y-1.5">
+              <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight text-[#04101C]"><KeyRound className="h-[18px] w-[18px] text-[#0F766E]" aria-hidden="true" /> Sign in</h2>
+              <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+                Session-only credentials held in this browser tab until you close it or sign out.
+              </p>
+            </div>
+            {signInError && <Alert tone="error">{signInError}</Alert>}
+            <form onSubmit={signIn} noValidate className="space-y-4">
               <Field label="GitHub token" htmlFor="token" hint="A fine-grained token with Contents: Read and write on the Anuranan repository.">
-                <input id="token" type="password" autoComplete="off" spellCheck={false} required value={tokenIn} onChange={(e) => setTokenIn(e.target.value)} className={inputCls} />
+                {secretBox('token', 'token', tokenIn, setTokenIn, 'github_pat_...')}
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="archive.org access key" htmlFor="akey">
-                  <input id="akey" type="text" autoComplete="off" spellCheck={false} required value={accessIn} onChange={(e) => setAccessIn(e.target.value)} className={inputCls} />
+                  {secretBox('akey', 'access', accessIn, setAccessIn)}
                 </Field>
                 <Field label="archive.org secret key" htmlFor="skey">
-                  <input id="skey" type="password" autoComplete="off" spellCheck={false} required value={secretIn} onChange={(e) => setSecretIn(e.target.value)} className={inputCls} />
+                  {secretBox('skey', 'secret', secretIn, setSecretIn)}
                 </Field>
               </div>
-              <p className="text-xs text-muted">
-                The two archive.org keys are on <a className="font-semibold text-teal underline" href="https://archive.org/account/s3.php" target="_blank" rel="noopener noreferrer">archive.org/account/s3.php</a> when you are signed in to the college account.
-                They cannot be checked until the first upload.
+              <p className="text-xs leading-relaxed text-slate-500">
+                The two archive.org keys are on <a className="text-[#0F766E] underline underline-offset-2 hover:text-[#0D645D]" href="https://archive.org/account/s3.php" target="_blank" rel="noopener noreferrer">archive.org/account/s3.php</a> when you are signed in to the college account.
+                They cannot be checked until the first upload. How to get the token: see ADMIN-GUIDE.md, Part 1, step 6.
               </p>
-              {signInError && <Alert tone="error">{signInError}</Alert>}
               <button type="submit" disabled={signingIn} className={btnPrimary}>
-                {signingIn && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />} Sign in
+                {signingIn && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />} {signingIn ? 'Signing in…' : 'Sign in'}
               </button>
             </form>
-            <p className="mt-4 border-t border-line pt-4 text-sm text-muted">
-              Fixing an old issue instead? Use the{' '}
-              <a href="/admin/cms/" className="font-semibold text-teal underline hover:text-navy">Editor</a>.
+            <p className="border-t border-slate-200 pt-4 text-xs text-slate-600 sm:text-sm">
+              Fixing an old issue instead? Sign in first. The Editor opens from the signed-in screen.
             </p>
           </section>
         ) : (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-mint-deep bg-mint px-4 py-3 text-sm">
-              <span className="text-navy">Signed in · saving to <strong>{repoInfo.repo}</strong> ({repoInfo.branch})</span>
-              <button type="button" onClick={signOut} disabled={phase === 'running'} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 font-semibold text-teal hover:bg-white disabled:opacity-50">
-                <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
-              </button>
-            </div>
+            {/* ---------------- session */}
+            <section className={`${editorialCard} space-y-4 p-5 sm:p-7`} aria-label="Session">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                <div className="flex items-center gap-2.5 text-sm font-semibold text-[#04101C]">
+                  <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-[#0F766E] motion-reduce:animate-none" aria-hidden="true" />
+                  <span>Signed in &middot; saving to <strong>{repoInfo.repo}</strong> ({repoInfo.branch})</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={signOut}
+                  disabled={phase === 'running'}
+                  className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3.5 text-xs font-semibold text-[#04101C] transition-colors hover:border-[#0F766E] hover:text-[#0F766E] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500">
+                <span>Tab session active</span>
+                <span className="font-mono font-medium text-[#04101C]">{fmtElapsed}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <a href="/admin/cms/" className="inline-flex min-h-11 items-center rounded-lg bg-[#04101C] px-4 font-semibold text-white transition-colors hover:bg-[#0F766E]">
+                  Open the Editor (fix old issues)
+                </a>
+                {LATEST_EDITION && (
+                  <a href={`/#/edition/${LATEST_EDITION.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-medium text-slate-600 underline underline-offset-2 hover:text-[#04101C]">
+                    View latest edition
+                  </a>
+                )}
+              </div>
+            </section>
 
             {/* ---------------- 1. PDF */}
             <Card n={1} title="Magazine PDF">
@@ -746,8 +821,13 @@ export default function Publisher() {
           </>
         )}
 
-        <p className="pb-6 text-center text-xs text-muted">{EDITIONS_OLDEST_FIRST.length} editions are currently on the website.</p>
+          <p className="pt-2 text-center text-xs text-slate-400">
+            {editionCount} {editionCount === 1 ? 'edition is' : 'editions are'} currently on the website.
+          </p>
+        </div>
       </main>
+
+      <AdminFooter />
     </div>
   );
 }

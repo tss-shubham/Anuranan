@@ -3,7 +3,6 @@ import {
   CircleCheck, Clock, ExternalLink, FileText, ImagePlus, Info, KeyRound, Library, Loader2, LogOut, PencilLine, TriangleAlert, Upload, X,
 } from 'lucide-react';
 import { SITE } from '../data/siteConfig';
-import { Footer } from '../components/Footer';
 import { AdminHeader, AdminStage } from './AdminShell';
 import { EDITIONS_OLDEST_FIRST, LATEST_EDITION, findEdition } from '../data/magazineData';
 import { MONTHS, formatBytes, formatDuration, isValidArchiveId, namesFor, suggestNext } from './lib/naming';
@@ -547,7 +546,7 @@ export default function Publisher() {
       <AdminStage />
       <AdminHeader />
 
-      <main className={`relative z-10 flex-1 px-4 py-10 sm:px-6 sm:py-14 ${signedIn ? '' : 'flex flex-col justify-center'}`}>
+      <main className={`relative z-10 flex-1 px-4 py-8 sm:px-6 sm:py-12 ${signedIn ? '' : 'flex flex-col justify-center'}`}>
         <div className={`mx-auto w-full ${signedIn ? 'max-w-3xl space-y-6' : 'max-w-lg'}`}>
           <div className={signedIn ? 'space-y-2' : 'mb-7 space-y-2 text-center sm:mb-8'}>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-300">{SITE.university} &middot; Editorial Access</p>
@@ -878,7 +877,6 @@ export default function Publisher() {
         </div>
       </main>
 
-      <Footer linkBase="/" />
     </div>
   );
 }

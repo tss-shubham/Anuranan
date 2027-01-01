@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
 import {
-  CircleCheck, ExternalLink, FileText, ImagePlus, Info, KeyRound, Loader2, LogOut, TriangleAlert, Upload, X,
+  CircleCheck, Clock, ExternalLink, FileText, ImagePlus, Info, KeyRound, Library, Loader2, LogOut, PencilLine, TriangleAlert, Upload, X,
 } from 'lucide-react';
 import { SITE } from '../data/siteConfig';
-import { AdminFooter, AdminHeader, AdminStage } from './AdminShell';
+import { Footer } from '../components/Footer';
+import { AdminHeader, AdminStage } from './AdminShell';
 import { EDITIONS_OLDEST_FIRST, LATEST_EDITION, findEdition } from '../data/magazineData';
 import { MONTHS, formatBytes, formatDuration, isValidArchiveId, namesFor, suggestNext } from './lib/naming';
 import { imageToJpeg, looksLikePdf, readPdf, type PdfReadResult } from './lib/pdfTools';
@@ -61,6 +62,11 @@ function Alert({ tone, children }: { tone: 'error' | 'warn' | 'ok' | 'info'; chi
   );
 }
 
+/** Signed out automatically after this long without any activity on the page (uploads in progress do not count as idle). */
+const IDLE_LIMIT_S = 5 * 60;
+const IDLE_WARN_S = 60;
+const fmtClock = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** Something the editor must fix or confirm before publishing; nothing has been changed yet. */
@@ -114,7 +120,8 @@ export default function Publisher() {
   const [accessIn, setAccessIn] = useState('');
   const [secretIn, setSecretIn] = useState('');
   const [reveal, setReveal] = useState({ token: false, access: false, secret: false });
-  const [elapsed, setElapsed] = useState(0);
+  const [idleLeft, setIdleLeft] = useState(IDLE_LIMIT_S);
+  const lastActive = useRef(Date.now());
 
   /* PDF + cover */
   const [file, setFile] = useState<File | null>(null);
@@ -199,14 +206,30 @@ export default function Publisher() {
       .finally(() => setBooting(false));
   }, []);
 
-  // The "session active" clock in the signed-in card
+  // Automatic sign-out after a period without activity (mouse, keys, touch or scrolling).
   const signedIn = !!creds && !!repoInfo;
+  const phaseRef = useRef<Phase>('idle');
+  const signOutRef = useRef<(auto?: boolean) => void>(() => {});
   useEffect(() => {
     if (!signedIn) return;
-    setElapsed(0);
-    const t0 = Date.now();
-    const id = setInterval(() => setElapsed(Math.floor((Date.now() - t0) / 1000)), 1000);
-    return () => clearInterval(id);
+    lastActive.current = Date.now();
+    setIdleLeft(IDLE_LIMIT_S);
+    const bump = () => { lastActive.current = Date.now(); };
+    const events = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'];
+    events.forEach((n) => window.addEventListener(n, bump, { passive: true, capture: true }));
+    const tick = () => {
+      if (phaseRef.current === 'running') lastActive.current = Date.now(); // never cut off a running upload
+      const left = IDLE_LIMIT_S - Math.floor((Date.now() - lastActive.current) / 1000);
+      if (left <= 0) signOutRef.current(true);
+      else setIdleLeft(left);
+    };
+    const id = setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      events.forEach((n) => window.removeEventListener(n, bump, { capture: true }));
+      document.removeEventListener('visibilitychange', tick);
+      clearInterval(id);
+    };
   }, [signedIn]);
 
   // Bring the progress into view when publishing starts, fails or finishes (it sits below the form).
@@ -327,12 +350,14 @@ export default function Publisher() {
     }
   };
 
-  const signOut = () => {
+  const signOut = (auto = false) => {
     clearCredentials();
     setCreds(null);
     setRepoInfo(null);
     resetPublishing();
+    setSignInError(auto ? `You were signed out after ${IDLE_LIMIT_S / 60} minutes without activity. Sign in again to continue.` : null);
   };
+  useEffect(() => { phaseRef.current = phase; signOutRef.current = signOut; });
 
   /* ------------------------------------------------ publishing */
   const resetPublishing = () => {
@@ -490,7 +515,7 @@ export default function Publisher() {
     save: 'Save the edition to GitHub',
   };
 
-  const fmtElapsed = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')} elapsed`;
+  const idleWarn = idleLeft <= IDLE_WARN_S;
   const editionCount = EDITIONS_OLDEST_FIRST.length;
 
   /** A password-style box with the Show / Hide switch from the sign-in design. */
@@ -581,26 +606,55 @@ export default function Publisher() {
                 </div>
                 <button
                   type="button"
-                  onClick={signOut}
+                  onClick={() => signOut()}
                   disabled={phase === 'running'}
                   className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3.5 text-xs font-semibold text-[#04101C] transition-colors hover:border-[#0F766E] hover:text-[#0F766E] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
                 </button>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500">
-                <span>Tab session active</span>
-                <span className="font-mono font-medium text-[#04101C]">{fmtElapsed}</span>
+              <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border px-3.5 py-2.5 text-xs ${idleWarn ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-slate-200 bg-slate-50 text-slate-500'}`} role={idleWarn ? 'status' : undefined}>
+                <span className="inline-flex items-center gap-2">
+                  <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {idleWarn ? 'You will be signed out soon because of inactivity.' : `Signs out automatically after ${IDLE_LIMIT_S / 60} minutes without activity.`}
+                </span>
+                <span className="inline-flex items-center gap-3">
+                  <span className="font-mono font-semibold text-[#04101C]">{fmtClock(idleLeft)} left</span>
+                  {idleWarn && (
+                    <button type="button" onClick={() => { lastActive.current = Date.now(); setIdleLeft(IDLE_LIMIT_S); }} className="min-h-8 cursor-pointer rounded-md bg-[#0F766E] px-3 font-semibold text-white hover:bg-[#0D645D]">
+                      Stay signed in
+                    </button>
+                  )}
+                </span>
               </div>
-              <div className="flex flex-wrap items-center gap-3 text-xs">
-                <a href="/admin/cms/" className="inline-flex min-h-11 items-center rounded-lg bg-[#04101C] px-4 font-semibold text-white transition-colors hover:bg-[#0F766E]">
-                  Open the Editor (fix old issues)
-                </a>
-                {LATEST_EDITION && (
-                  <a href={`/#/edition/${LATEST_EDITION.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-medium text-slate-600 underline underline-offset-2 hover:text-[#04101C]">
-                    View latest edition
+            </section>
+
+            {/* ---------------- website + editor */}
+            <section className={`${editorialCard} grid gap-5 p-5 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-7 sm:p-7`} aria-label="Website and editor">
+              <div className="flex items-center gap-4 rounded-xl border border-[#DCE5E8] bg-slate-50 px-5 py-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0F766E]/10 text-[#0F766E]">
+                  <Library className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-3xl font-bold leading-none tracking-tight text-[#04101C]">{editionCount}</p>
+                  <p className="mt-1 text-xs font-medium text-slate-600">{editionCount === 1 ? 'edition is' : 'editions are'} on the website</p>
+                </div>
+              </div>
+              <div className="space-y-3">
+                <div>
+                  <h2 className="text-base font-bold tracking-tight text-[#04101C]">Fix an old issue</h2>
+                  <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">Change the title, summary or details of an edition that is already published.</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 text-xs">
+                  <a href="/admin/cms/" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#04101C] px-4 font-semibold text-white transition-colors hover:bg-[#0F766E]">
+                    <PencilLine className="h-4 w-4" aria-hidden="true" /> Open the Editor
                   </a>
-                )}
+                  {LATEST_EDITION && (
+                    <a href={`/#/edition/${LATEST_EDITION.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-medium text-slate-600 underline underline-offset-2 hover:text-[#04101C]">
+                      View latest edition
+                    </a>
+                  )}
+                </div>
               </div>
             </section>
 
@@ -821,13 +875,10 @@ export default function Publisher() {
           </>
         )}
 
-          <p className="pt-2 text-center text-xs text-slate-400">
-            {editionCount} {editionCount === 1 ? 'edition is' : 'editions are'} currently on the website.
-          </p>
         </div>
       </main>
 
-      <AdminFooter />
+      <Footer linkBase="/" />
     </div>
   );
 }

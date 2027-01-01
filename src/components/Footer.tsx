@@ -34,7 +34,8 @@ const ORDER = ['instagram', 'facebook', 'x', 'linkedin', 'youtube', 'whatsapp'] 
 /** Only real web addresses become links, so a typo or a "javascript:" value can never turn into a clickable link. */
 const isWebUrl = (v: string | undefined): v is string => !!v && /^https?:\/\/\S+$/i.test(v.trim());
 
-export function Footer() {
+/** `linkBase` is "/" when the footer is shown on another page (the admin pages), so the section links lead back to the home page. */
+export function Footer({ linkBase = '' }: { linkBase?: string }) {
   const socials = ORDER.filter((k) => isWebUrl(SITE.social[k]));
 
   return (
@@ -106,9 +107,9 @@ export function Footer() {
             <div className="space-y-2.5">
               <h4 className="text-[11px] font-bold uppercase tracking-[0.18em] text-aqua/90">Navigation</h4>
               <ul className="space-y-2 text-white/60">
-                <li><a href="#home" className="transition-colors hover:text-white">Home</a></li>
-                <li><a href="#about" className="transition-colors hover:text-white">About {SITE.name}</a></li>
-                <li><a href="#editions" className="transition-colors hover:text-white">Digital Archive</a></li>
+                <li><a href={`${linkBase}#home`} className="transition-colors hover:text-white">Home</a></li>
+                <li><a href={`${linkBase}#about`} className="transition-colors hover:text-white">About {SITE.name}</a></li>
+                <li><a href={`${linkBase}#editions`} className="transition-colors hover:text-white">Digital Archive</a></li>
               </ul>
             </div>
             <div className="space-y-2.5">

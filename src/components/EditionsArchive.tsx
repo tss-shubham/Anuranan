@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpDown, BookOpen, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { EDITIONS_OLDEST_FIRST, matchesQuery, sortEditions, type SortOrder } from '../data/magazineData';
 import { EditionCard } from './EditionCard';
+import { SortMenu } from './SortMenu';
 import { ScienceBackgroundAnimation } from './ScienceBackgroundAnimation';
 import { SITE } from '../data/siteConfig';
 
@@ -70,18 +71,15 @@ export function EditionsArchive() {
               )}
             </div>
 
-            <label className="flex h-11 shrink-0 items-center rounded-full border border-mint-deep bg-white px-4 text-xs font-semibold text-navy shadow-xs hover:border-teal">
-              <ArrowUpDown className="mr-2 h-3.5 w-3.5 text-teal" aria-hidden="true" />
-              <span className="sr-only">Sort editions</span>
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value as SortOrder)}
-                className="cursor-pointer bg-transparent pr-1 focus:outline-none"
-              >
-                <option value="newest">Newest First</option>
-                <option value="oldest">Oldest First</option>
-              </select>
-            </label>
+            <SortMenu
+              label="Sort editions"
+              value={sort}
+              onChange={setSort}
+              options={[
+                { value: 'newest', label: 'Newest First' },
+                { value: 'oldest', label: 'Oldest First' },
+              ]}
+            />
 
             <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-mint-deep bg-mint px-3 py-2 text-xs font-bold text-teal">
               {filtered.length} {filtered.length === 1 ? 'Edition' : 'Editions'}

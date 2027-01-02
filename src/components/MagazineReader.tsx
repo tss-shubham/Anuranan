@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import {
   ArrowLeft,
   Calendar,
@@ -24,6 +24,7 @@ import {
   archiveEmbedUrl,
   editionShortTitle,
   editionTitle,
+  pad2,
   type Edition,
 } from '../data/magazineData';
 import { editionHref } from '../hooks/useHashRoute';
@@ -224,6 +225,53 @@ export function MagazineReader({ edition }: { edition: Edition }) {
     toastTimer.current = setTimeout(() => setToast(null), 2600);
   };
 
+  /* Download: saves the PDF straight to the device. If the browser is not allowed to fetch it (or the item has no single PDF
+     to save), the plain link opens instead, so the button always leads to the file. */
+  const [dl, setDl] = useState<{ busy: boolean; pct: number | null }>({ busy: false, pct: null });
+  const dlAbort = useRef<AbortController | null>(null);
+  useEffect(() => () => dlAbort.current?.abort(), []);
+
+  const startDownload = async (ev: MouseEvent<HTMLAnchorElement>) => {
+    // Let a ctrl/cmd/shift/middle click, and editions without one named PDF, use the normal link.
+    if (!edition.pdfFile || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault();
+    if (dl.busy) return;
+    const url = archiveDownloadUrl(edition);
+    const ctl = new AbortController();
+    dlAbort.current = ctl;
+    setDl({ busy: true, pct: null });
+    try {
+      const res = await fetch(url, { signal: ctl.signal });
+      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+      const total = Number(res.headers.get('content-length')) || 0;
+      const reader = res.body.getReader();
+      const parts: Uint8Array<ArrayBuffer>[] = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value as Uint8Array<ArrayBuffer>);
+        got += value.length;
+        if (total) setDl({ busy: true, pct: Math.min(99, Math.round((got / total) * 100)) });
+      }
+      const blob = new Blob(parts, { type: 'application/pdf' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${SITE.name}-Volume-${edition.volume}-Issue-${pad2(edition.issue)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      showToast('Download started.');
+    } catch (err) {
+      if ((err as Error).name === 'AbortError') return;
+      window.open(url, '_blank', 'noopener,noreferrer'); // fallback: let the browser fetch it
+      showToast('Opening the file. Save it from the new tab if it does not download.');
+    } finally {
+      setDl({ busy: false, pct: null });
+    }
+  };
+
   const copy = async (text: string, okMsg: string) =>
     showToast((await copyToClipboard(text)) ? okMsg : 'Could not copy. Please copy it by hand.');
 
@@ -291,9 +339,12 @@ export function MagazineReader({ edition }: { edition: Edition }) {
                 href={archiveDownloadUrl(edition)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-teal px-5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-aqua sm:text-sm"
+                onClick={startDownload}
+                aria-busy={dl.busy}
+                className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-teal px-5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-aqua sm:text-sm aria-busy:pointer-events-none aria-busy:opacity-80"
               >
-                <Download className="h-4 w-4" aria-hidden="true" /> {edition.pdfFile ? 'Download PDF' : 'Download files'}
+                {dl.busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />}{' '}
+                {dl.busy ? (dl.pct !== null ? `Downloading ${dl.pct}%` : 'Downloading…') : edition.pdfFile ? 'Download PDF' : 'Download files'}
               </a>
               <a
                 href={archiveDetailsUrl(edition)}

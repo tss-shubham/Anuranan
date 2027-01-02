@@ -97,12 +97,8 @@ export function EditionsArchive() {
         </div>
 
         <p className="mb-5 flex items-center justify-between text-xs font-medium text-muted" role="status" aria-live="polite">
-          <span>
-            {query
-              ? `Showing ${filtered.length} of ${EDITIONS_OLDEST_FIRST.length} editions`
-              : `${EDITIONS_OLDEST_FIRST.length} editions`}
-          </span>
-          {filtered.length > 0 && <span>Page {clampedPage} of {totalPages}</span>}
+          {query && <span>Showing {filtered.length} of {EDITIONS_OLDEST_FIRST.length} editions</span>}
+          {filtered.length > 0 && <span className="ml-auto">Page {clampedPage} of {totalPages}</span>}
         </p>
 
         {pageItems.length > 0 ? (

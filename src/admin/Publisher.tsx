@@ -62,7 +62,7 @@ function Alert({ tone, children }: { tone: 'error' | 'warn' | 'ok' | 'info'; chi
 }
 
 /** Signed out automatically after this long without any activity on the page (uploads in progress do not count as idle). */
-const IDLE_LIMIT_S = 5 * 60;
+const IDLE_LIMIT_S = 25 * 60;
 const IDLE_WARN_S = 60;
 const fmtClock = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 
@@ -228,6 +228,20 @@ export default function Publisher() {
       events.forEach((n) => window.removeEventListener(n, bump, { capture: true }));
       document.removeEventListener('visibilitychange', tick);
       clearInterval(id);
+    };
+  }, [signedIn]);
+
+  // Leaving this page (Back to website, another address, reload, closing the tab) ends the session. If the browser
+  // restores the page from its back/forward cache, the screen is reset to the sign-in form as well.
+  useEffect(() => {
+    if (!signedIn) return;
+    const wipe = () => clearCredentials();
+    const restored = (e: PageTransitionEvent) => { if (e.persisted) signOutRef.current(false); };
+    window.addEventListener('pagehide', wipe);
+    window.addEventListener('pageshow', restored);
+    return () => {
+      window.removeEventListener('pagehide', wipe);
+      window.removeEventListener('pageshow', restored);
     };
   }, [signedIn]);
 
@@ -645,7 +659,7 @@ export default function Publisher() {
                   <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">Change the title, summary or details of an edition that is already published.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3 text-xs">
-                  <a href="/admin/cms/" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#04101C] px-4 font-semibold text-white transition-colors hover:bg-[#0F766E]">
+                  <a href="/admin/cms/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#04101C] px-4 font-semibold text-white transition-colors hover:bg-[#0F766E]">
                     <PencilLine className="h-4 w-4" aria-hidden="true" /> Open the Editor
                   </a>
                   {LATEST_EDITION && (
